@@ -1,0 +1,22 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+
+# Persisted vector store - rebuild with `python cli.py index`
+storage/*
+!storage/.gitkeep
+
+# Recorded LLM responses (regenerated at runtime)
+cache/
+
+# Third-party source PDFs - regenerate a sample corpus with `python make_sample_docs.py`
+data/*.pdf
+data/*.PDF
+
+# Internal working notes
+PLAN.md
+PROJECT_ARCH.md

@@ -1,0 +1,25 @@
+{"id": "leave_01", "question": "How many days of annual leave do permanent employees get per year?", "expected_source": "employee_leave_policy.pdf", "key_facts": ["18 days"], "unanswerable": false}
+{"id": "leave_02", "question": "Do fixed-term contract employees get the same annual leave as permanent staff?", "expected_source": "employee_leave_policy.pdf", "key_facts": ["5 days"], "unanswerable": false}
+{"id": "leave_03", "question": "When do I need a medical certificate for being sick?", "expected_source": "employee_leave_policy.pdf", "key_facts": ["more than 3 consecutive working days"], "unanswerable": false}
+{"id": "leave_04", "question": "What is the maximum amount of leave I can carry over to next year?", "expected_source": "employee_leave_policy.pdf", "key_facts": ["5 days", "unused days"], "unanswerable": false}
+{"id": "leave_05", "question": "When do my carried over leave days expire?", "expected_source": "employee_leave_policy.pdf", "key_facts": ["31 March", "without compensation"], "unanswerable": false}
+{"id": "leave_06", "question": "How much maternity leave am I entitled to and how much is paid?", "expected_source": "employee_leave_policy.pdf", "key_facts": ["26 weeks", "12 weeks paid", "14 weeks unpaid"], "unanswerable": false}
+{"id": "leave_07", "question": "How far in advance do I have to submit a leave request?", "expected_source": "employee_leave_policy.pdf", "key_facts": ["Workday", "5 working days"], "unanswerable": false}
+{"id": "sec_01", "question": "What is the minimum password length required by the security policy?", "expected_source": "it_security_policy.pdf", "key_facts": ["14 characters"], "unanswerable": false}
+{"id": "sec_02", "question": "Is multi-factor authentication mandatory everywhere?", "expected_source": "it_security_policy.pdf", "key_facts": ["Confidential", "Restricted", "mandatory"], "unanswerable": false}
+{"id": "sec_03", "question": "What counts as Restricted data?", "expected_source": "it_security_policy.pdf", "key_facts": ["payroll", "customer payment", "cryptographic keys"], "unanswerable": false}
+{"id": "sec_04", "question": "Can I use a USB stick at work?", "expected_source": "it_security_policy.pdf", "key_facts": ["prohibited", "encrypted", "registered"], "unanswerable": false}
+{"id": "sec_05", "question": "How quickly must I report a suspected security incident?", "expected_source": "it_security_policy.pdf", "key_facts": ["1 hour"], "unanswerable": false}
+{"id": "sec_06", "question": "Do I need a VPN if I am working from a coffee shop?", "expected_source": "it_security_policy.pdf", "key_facts": ["VPN mandatory"], "unanswerable": false}
+{"id": "sec_07", "question": "After how many failed login attempts does my account get locked?", "expected_source": "it_security_policy.pdf", "key_facts": ["5 consecutive", "15 minutes"], "unanswerable": false}
+{"id": "exp_01", "question": "What is the maximum I can spend on a hotel per night in the US?", "expected_source": "travel_expense_policy.pdf", "key_facts": ["150 USD"], "unanswerable": false}
+{"id": "exp_02", "question": "Do I need approval before I book a flight?", "expected_source": "travel_expense_policy.pdf", "key_facts": ["approved before booking", "not reimbursable"], "unanswerable": false}
+{"id": "exp_03", "question": "When am I allowed to fly business class?", "expected_source": "travel_expense_policy.pdf", "key_facts": ["director approval", "longer than 10 hours"], "unanswerable": false}
+{"id": "exp_04", "question": "What do I need to provide as proof for a purchase?", "expected_source": "travel_expense_policy.pdf", "key_facts": ["25 USD", "itemised receipt", "credit card statement"], "unanswerable": false}
+{"id": "exp_05", "question": "How long do I have to submit an expense claim after travelling?", "expected_source": "travel_expense_policy.pdf", "key_facts": ["30 days", "60 days"], "unanswerable": false}
+{"id": "exp_06", "question": "What is the daily meal allowance for international travel?", "expected_source": "travel_expense_policy.pdf", "key_facts": ["75 USD"], "unanswerable": false}
+{"id": "multi_01", "question": "What is the annual leave entitlement and how do I request it?", "expected_source": "employee_leave_policy.pdf", "key_facts": ["18 days", "Workday"], "unanswerable": false}
+{"id": "multi_02", "question": "What are the limits on travel spending before I need director sign-off?", "expected_source": "travel_expense_policy.pdf", "key_facts": ["500 USD", "150 USD", "director"], "unanswerable": false}
+{"id": "none_01", "question": "What is the company's policy on remote working from another country?", "expected_source": null, "key_facts": [], "unanswerable": true}
+{"id": "none_02", "question": "What is the tuition reimbursement amount for graduate courses?", "expected_source": null, "key_facts": [], "unanswerable": true}
+{"id": "none_03", "question": "How much is the annual performance bonus worth?", "expected_source": null, "key_facts": [], "unanswerable": true}

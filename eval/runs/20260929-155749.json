@@ -1,0 +1,252 @@
+{
+  "timestamp": "2026-09-29T15:57:49.663309",
+  "config": {
+    "llm_model": "mistralai/mistral-nemo",
+    "embed_model": "text-embedding-3-small",
+    "chunk_size": 800,
+    "chunk_overlap": 120,
+    "top_k": 4
+  },
+  "summary": {
+    "n": 25,
+    "retrieval_hit_rate": 1.0,
+    "citation_accuracy": 0.909,
+    "fact_coverage": 0.939,
+    "refusal_accuracy": 1.0,
+    "mean_latency_ms": 3228
+  },
+  "ragas": null,
+  "cases": [
+    {
+      "id": "leave_01",
+      "retrieval_hit": true,
+      "citation_ok": true,
+      "fact_coverage": 1.0,
+      "refused": false,
+      "latency_ms": 4930,
+      "missing_facts": []
+    },
+    {
+      "id": "leave_02",
+      "retrieval_hit": true,
+      "citation_ok": true,
+      "fact_coverage": 1.0,
+      "refused": false,
+      "latency_ms": 2791,
+      "missing_facts": []
+    },
+    {
+      "id": "leave_03",
+      "retrieval_hit": true,
+      "citation_ok": true,
+      "fact_coverage": 1.0,
+      "refused": false,
+      "latency_ms": 2026,
+      "missing_facts": []
+    },
+    {
+      "id": "leave_04",
+      "retrieval_hit": true,
+      "citation_ok": true,
+      "fact_coverage": 1.0,
+      "refused": false,
+      "latency_ms": 2435,
+      "missing_facts": []
+    },
+    {
+      "id": "leave_05",
+      "retrieval_hit": true,
+      "citation_ok": true,
+      "fact_coverage": 1.0,
+      "refused": false,
+      "latency_ms": 6557,
+      "missing_facts": []
+    },
+    {
+      "id": "leave_06",
+      "retrieval_hit": true,
+      "citation_ok": true,
+      "fact_coverage": 1.0,
+      "refused": false,
+      "latency_ms": 2809,
+      "missing_facts": []
+    },
+    {
+      "id": "leave_07",
+      "retrieval_hit": true,
+      "citation_ok": true,
+      "fact_coverage": 0.5,
+      "refused": false,
+      "latency_ms": 4476,
+      "missing_facts": [
+        "Workday"
+      ]
+    },
+    {
+      "id": "sec_01",
+      "retrieval_hit": true,
+      "citation_ok": true,
+      "fact_coverage": 1.0,
+      "refused": false,
+      "latency_ms": 7981,
+      "missing_facts": []
+    },
+    {
+      "id": "sec_02",
+      "retrieval_hit": true,
+      "citation_ok": true,
+      "fact_coverage": 1.0,
+      "refused": false,
+      "latency_ms": 3751,
+      "missing_facts": []
+    },
+    {
+      "id": "sec_03",
+      "retrieval_hit": true,
+      "citation_ok": true,
+      "fact_coverage": 1.0,
+      "refused": false,
+      "latency_ms": 2244,
+      "missing_facts": []
+    },
+    {
+      "id": "sec_04",
+      "retrieval_hit": true,
+      "citation_ok": true,
+      "fact_coverage": 1.0,
+      "refused": false,
+      "latency_ms": 2251,
+      "missing_facts": []
+    },
+    {
+      "id": "sec_05",
+      "retrieval_hit": true,
+      "citation_ok": true,
+      "fact_coverage": 1.0,
+      "refused": false,
+      "latency_ms": 2251,
+      "missing_facts": []
+    },
+    {
+      "id": "sec_06",
+      "retrieval_hit": true,
+      "citation_ok": true,
+      "fact_coverage": 1.0,
+      "refused": false,
+      "latency_ms": 4154,
+      "missing_facts": []
+    },
+    {
+      "id": "sec_07",
+      "retrieval_hit": true,
+      "citation_ok": true,
+      "fact_coverage": 1.0,
+      "refused": false,
+      "latency_ms": 2219,
+      "missing_facts": []
+    },
+    {
+      "id": "exp_01",
+      "retrieval_hit": true,
+      "citation_ok": true,
+      "fact_coverage": 1.0,
+      "refused": false,
+      "latency_ms": 3621,
+      "missing_facts": []
+    },
+    {
+      "id": "exp_02",
+      "retrieval_hit": true,
+      "citation_ok": true,
+      "fact_coverage": 0.5,
+      "refused": false,
+      "latency_ms": 2269,
+      "missing_facts": [
+        "not reimbursable"
+      ]
+    },
+    {
+      "id": "exp_03",
+      "retrieval_hit": true,
+      "citation_ok": false,
+      "fact_coverage": 1.0,
+      "refused": false,
+      "latency_ms": 2945,
+      "missing_facts": []
+    },
+    {
+      "id": "exp_04",
+      "retrieval_hit": true,
+      "citation_ok": false,
+      "fact_coverage": 0.667,
+      "refused": false,
+      "latency_ms": 1680,
+      "missing_facts": [
+        "credit card statement"
+      ]
+    },
+    {
+      "id": "exp_05",
+      "retrieval_hit": true,
+      "citation_ok": true,
+      "fact_coverage": 1.0,
+      "refused": false,
+      "latency_ms": 2512,
+      "missing_facts": []
+    },
+    {
+      "id": "exp_06",
+      "retrieval_hit": true,
+      "citation_ok": true,
+      "fact_coverage": 1.0,
+      "refused": false,
+      "latency_ms": 2756,
+      "missing_facts": []
+    },
+    {
+      "id": "multi_01",
+      "retrieval_hit": true,
+      "citation_ok": true,
+      "fact_coverage": 1.0,
+      "refused": false,
+      "latency_ms": 4834,
+      "missing_facts": []
+    },
+    {
+      "id": "multi_02",
+      "retrieval_hit": true,
+      "citation_ok": true,
+      "fact_coverage": 1.0,
+      "refused": false,
+      "latency_ms": 4324,
+      "missing_facts": []
+    },
+    {
+      "id": "none_01",
+      "retrieval_hit": true,
+      "citation_ok": true,
+      "fact_coverage": 1.0,
+      "refused": true,
+      "latency_ms": 1282,
+      "missing_facts": []
+    },
+    {
+      "id": "none_02",
+      "retrieval_hit": true,
+      "citation_ok": true,
+      "fact_coverage": 1.0,
+      "refused": true,
+      "latency_ms": 1808,
+      "missing_facts": []
+    },
+    {
+      "id": "none_03",
+      "retrieval_hit": true,
+      "citation_ok": true,
+      "fact_coverage": 1.0,
+      "refused": true,
+      "latency_ms": 1807,
+      "missing_facts": []
+    }
+  ]
+}

@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enterprise Document RAG</title>
+<style>
+/* ---------------------------------------------------------------
+   Midnight: near-black, one accent, large type, high contrast.
+   Restraint is the point — one accent colour, hairline borders,
+   almost no shadow. The answer is the only thing that should
+   look loud.
+   --------------------------------------------------------------- */
+:root{
+  --bg:#08090d;
+  --surface:#0d1017;
+  --surface-2:#141822;
+  --surface-3:#1b202c;
+  --line:#232a38;
+  --line-2:#333c4e;
+  --text:#f4f6fb;
+  --muted:#98a2b6;
+  --faint:#6b7488;
+  --accent:#f5b544;
+  --accent-soft:rgba(245,181,68,.13);
+  --accent-line:rgba(245,181,68,.42);
+  --ok:#5ddc9a;
+  --err:#ff7f90;
+  --warn:#f5b544;
+  --r:12px;
+  --nav-w:308px;
+  --nav-w-collapsed:66px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.app{display:flex;min-height:100vh}
+
+/* ================= SIDEBAR ================= */
+.nav{
+  width:var(--nav-w);flex:0 0 var(--nav-w);
+  background:var(--surface);border-right:1px solid var(--line);
+  position:sticky;top:0;height:100vh;overflow-y:auto;overscroll-behavior:contain;
+  transition:width .22s cubic-bezier(.4,0,.2,1), flex-basis .22s cubic-bezier(.4,0,.2,1);
+  display:flex;flex-direction:column;
+}
+.nav::-webkit-scrollbar{width:9px}
+.nav::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:9px;
+  border:3px solid var(--surface)}
+body.collapsed .nav{width:var(--nav-w-collapsed);flex-basis:var(--nav-w-collapsed)}
+
+.nav-head{
+  display:flex;align-items:center;gap:11px;padding:18px 18px 15px;
+  border-bottom:1px solid var(--line);flex-shrink:0;
+}
+.brand{display:flex;align-items:center;gap:11px;min-width:0;overflow:hidden}
+.dot{width:11px;height:11px;border-radius:50%;flex-shrink:0;
+  background:var(--accent);box-shadow:0 0 14px rgba(245,181,68,.55)}
+.brand b{font-size:15.5px;font-weight:650;letter-spacing:-.01em;white-space:nowrap}
+.nav-toggle{
+  margin-left:auto;flex-shrink:0;width:31px;height:31px;padding:0;
+  display:grid;place-items:center;background:transparent;color:var(--muted);
+  border:1px solid var(--line);border-radius:9px;cursor:pointer;transition:.15s;
+}
+.nav-toggle:hover{color:var(--accent);border-color:var(--accent-line)}
+.nav-toggle svg{transition:transform .22s ease}
+body.collapsed .nav-toggle svg{transform:rotate(180deg)}
+
+/* collapsed rail: icons only */
+.rail{display:none;flex-direction:column;align-items:center;gap:6px;padding:14px 0;gap:2px}
+body.collapsed .rail{display:flex}
+body.collapsed .nav-body{display:none}
+.rail button{
+  width:42px;height:42px;display:grid;place-items:center;border-radius:10px;
+  background:transparent;border:1px solid transparent;color:var(--faint);cursor:pointer;
+}
+.rail button:hover{color:var(--accent);background:var(--surface-2)}
+.rail .sep{width:26px;height:1px;background:var(--line);margin:9px 0}
+
+.nav-body{padding:16px 18px 26px;flex:1}
+.grp{margin-bottom:26px}
+.grp:last-child{margin-bottom:0}
+.grp h2{
+  font-size:11px;text-transform:uppercase;letter-spacing:.11em;color:var(--faint);
+  font-weight:700;margin:0 0 11px;
+}
+label{display:block;font-size:12.5px;color:var(--muted);margin:14px 0 6px}
+label:first-of-type{margin-top:0}
+
+/* ================= CONTROLS ================= */
+input[type=number],select,textarea{
+  width:100%;padding:11px 13px;color:var(--text);
+  background:var(--surface-2);border:1px solid var(--line);border-radius:10px;
+  font:inherit;font-size:14.5px;
+}
+textarea{resize:vertical;min-height:96px;line-height:1.6}
+input:focus,select:focus,textarea:focus{
+  outline:none;border-color:var(--accent);
+  box-shadow:0 0 0 3px var(--accent-soft)}
+select{cursor:pointer}
+select option{background:#141822;color:#f4f6fb}
+input[type=number]{max-width:104px}
+
+button{
+  padding:11px 17px;border-radius:10px;border:1px solid var(--line);
+  background:var(--surface-2);color:var(--text);
+  font:inherit;font-size:14.5px;font-weight:550;cursor:pointer;transition:.14s;
+}
+button:hover:not(:disabled){border-color:var(--line-2);background:var(--surface-3)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.primary{background:var(--accent);border-color:var(--accent);color:#140d02;font-weight:680}
+button.primary:hover:not(:disabled){background:#ffc55e;border-color:#ffc55e}
+button.block{width:100%}
+button.sm{padding:7px 12px;font-size:13px;font-weight:500}
+button.ghost{background:transparent}
+button.icon{
+  padding:0;width:30px;height:30px;display:grid;place-items:center;
+  background:transparent;border-color:transparent;color:var(--faint);font-size:17px;
+}
+button.icon:hover:not(:disabled){color:var(--err);background:var(--surface-2)}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+
+/* ================= DROPZONE ================= */
+.drop{
+  border:1.5px dashed var(--line-2);border-radius:var(--r);padding:24px 14px;
+  text-align:center;cursor:pointer;transition:.16s;background:var(--surface-2);
+}
+.drop:hover{border-color:var(--accent-line)}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop b{display:block;font-size:14.5px;font-weight:600}
+.drop span{display:block;color:var(--faint);font-size:12.5px;margin-top:5px}
+
+/* ================= FILE LIST ================= */
+.files{list-style:none;padding:0;margin:13px 0 0;display:flex;flex-direction:column;gap:5px}
+.files li{
+  display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:9px;
+  background:var(--surface-2);border:1px solid var(--line);font-size:13.5px;
+}
+.files .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.files .st{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;flex-shrink:0}
+.files .st.in{color:var(--ok)}
+.files .st.out{color:var(--warn)}
+
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{
+  padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:550;
+  background:var(--surface-2);border:1px solid var(--line);color:var(--muted);
+}
+.pill.ok{color:var(--ok);border-color:rgba(93,220,154,.35)}
+.pill.warn{color:var(--warn);border-color:var(--accent-line)}
+
+.note{font-size:12.5px;color:var(--faint);margin-top:11px;line-height:1.55}
+.note .warn{color:var(--warn)}
+
+/* ================= MAIN ================= */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:17px 30px;border-bottom:1px solid var(--line);
+  background:var(--surface);position:sticky;top:0;z-index:20;
+}
+.content{padding:30px;max-width:1000px;width:100%}
+
+h1{font-size:27px;line-height:1.25;margin:0 0 7px;font-weight:680;letter-spacing:-.022em}
+.lede{color:var(--muted);font-size:15px;margin:0 0 26px;max-width:66ch}
+
+.askbox{
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  padding:20px;margin-bottom:22px;
+}
+.askrow{display:flex;gap:11px;margin-top:13px;align-items:flex-end}
+.askrow .primary{flex-shrink:0;padding:13px 30px;font-size:15px}
+
+.result{
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  padding:24px;margin-bottom:20px;
+}
+.result h3{
+  font-size:11px;text-transform:uppercase;letter-spacing:.11em;color:var(--faint);
+  margin:0 0 14px;font-weight:700;
+}
+#ans{font-size:17.5px;line-height:1.72;white-space:pre-wrap;word-wrap:break-word}
+#ans:empty::before{content:"No answer yet.";color:var(--faint)}
+.sources{display:flex;flex-wrap:wrap;gap:7px;margin-top:20px;
+  padding-top:18px;border-top:1px solid var(--line)}
+.src{
+  padding:5px 11px;border-radius:8px;background:var(--surface-2);
+  border:1px solid var(--line);font-size:12.5px;color:var(--accent);
+}
+
+.evidence{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px}
+.pg{
+  border-left:2px solid var(--line-2);padding:14px 18px;margin:14px 0;
+  background:var(--surface-2);border-radius:0 10px 10px 0;
+}
+.pg:nth-child(even){border-left-color:var(--accent-line)}
+.pg .hd{
+  font-size:11px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;
+  color:var(--accent);margin-bottom:8px;
+}
+.pg .bd{font-size:14.5px;line-height:1.68;color:#d5dae4}
+.empty{color:var(--faint);font-size:14.5px}
+
+.err{
+  margin-bottom:20px;padding:15px 17px;border-radius:12px;font-size:14.5px;
+  background:rgba(255,127,144,.09);border:1px solid rgba(255,127,144,.32);
+  color:#ffb3bd;white-space:pre-wrap;
+}
+.spin{
+  display:inline-block;width:13px;height:13px;border:2px solid var(--line-2);
+  border-top-color:var(--accent);border-radius:50%;animation:sp .7s linear infinite;
+  vertical-align:-2px;margin-right:9px;
+}
+@keyframes sp{to{transform:rotate(360deg)}}
+.hide{display:none!important}
+
+/* history */
+.hist{display:flex;flex-direction:column;gap:8px;max-height:290px;overflow-y:auto;padding-right:4px}
+.hist::-webkit-scrollbar{width:8px}
+.hist::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:8px;
+  border:2px solid var(--surface)}
+.qa{padding:10px 12px;border-radius:10px;background:var(--surface-2);
+  border:1px solid var(--line);border-left:2px solid var(--line-2)}
+.qa .q{font-size:13.5px;font-weight:550;line-height:1.45}
+.qa .meta{color:var(--faint);font-size:11.5px;margin-top:4px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+@media(max-width:880px){
+  .nav{position:fixed;left:0;top:0;bottom:0;z-index:60;transform:translateX(-100%);
+       transition:transform .22s ease}
+  body.mobile-open .nav{transform:none}
+  body.collapsed .nav{width:var(--nav-w);flex-basis:var(--nav-w)}
+  .content{padding:22px 18px}
+  .topbar{padding:15px 18px}
+  h1{font-size:23px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ==================== SIDEBAR ==================== -->
+  <aside class="nav" id="nav">
+    <div class="nav-head">
+      <div class="brand"><span class="dot"></span><b>Document RAG</b></div>
+      <button class="nav-toggle" id="navtoggle" title="Collapse sidebar (Ctrl+B)" aria-label="Collapse sidebar">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+    </div>
+
+    <!-- collapsed icon rail -->
+    <div class="rail">
+      <button title="Documents" onclick="document.getElementById('drop').scrollIntoView({behavior:'smooth',block:'center'})">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      </button>
+      <button title="Build index" onclick="document.getElementById('idxbtn').click()">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+      </button>
+      <button title="Query options" onclick="document.getElementById('k').scrollIntoView({behavior:'smooth',block:'center'})">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+      <div class="sep"></div>
+      <button title="Export Markdown" onclick="exportSession()">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </button>
+    </div>
+
+    <div class="nav-body">
+
+      <!-- documents -->
+      <div class="grp">
+        <h2>Documents</h2>
+        <div class="drop" id="drop">
+          <b>Drop PDFs here</b>
+          <span>or click to choose &middot; max 50 MB</span>
+        </div>
+        <input type="file" id="picker" accept="application/pdf,.pdf" multiple class="hide">
+        <ul class="files" id="files"></ul>
+        <div class="note" id="upnote"></div>
+      </div>
+
+      <!-- index -->
+      <div class="grp">
+        <h2>Index</h2>
+        <button class="primary block" id="idxbtn">Run indexer</button>
+        <div class="note" id="idxnote"></div>
+      </div>
+
+      <!-- corpus -->
+      <div class="grp">
+        <h2>Corpus</h2>
+        <div class="pills">
+          <span class="pill" id="p_pdf">0 PDFs</span>
+          <span class="pill" id="p_chunk">no index</span>
+        </div>
+        <div class="note" id="corpusnote"></div>
+      </div>
+
+      <!-- query options -->
+      <div class="grp">
+        <h2>Query options</h2>
+        <label for="k">Passages to retrieve (k)</label>
+        <input type="number" id="k" value="4" min="1" max="12">
+        <label for="src">Restrict to one PDF</label>
+        <select id="src"><option value="">All documents</option></select>
+      </div>
+
+      <!-- session -->
+      <div class="grp">
+        <h2>Session</h2>
+        <div class="row">
+          <span class="pill" id="sesspill">0 questions</span>
+          <button class="sm" id="exportbtn" disabled>Export .md</button>
+          <button class="sm ghost" id="clearbtn" disabled>Clear</button>
+        </div>
+        <div class="note" style="margin-bottom:10px">Exports answers, sources and the retrieved passages together.</div>
+        <div class="hist" id="hist"><div class="empty" style="font-size:13px">Nothing yet.</div></div>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN ==================== -->
+  <div class="main">
+    <div class="topbar">
+      <span class="pill" id="mobilebtn" style="display:none">Menu</span>
+    </div>
+
+    <div class="content">
+      <h1>Ask your documents</h1>
+      <p class="lede">Answers are generated only from passages retrieved from the indexed
+         documents, with the file and page cited. Every answer shows you the exact text it was
+         given, so you can check the claim yourself.</p>
+
+      <div class="askbox">
+        <label for="q" style="margin-top:0">Question</label>
+        <textarea id="q" placeholder="e.g. What is a white dwarf?"></textarea>
+        <div class="askrow">
+          <button class="primary" id="askbtn">Ask</button>
+          <span class="note" style="margin:0"><code>Ctrl</code>+<code>Enter</code></span>
+        </div>
+      </div>
+
+      <div id="err" class="err hide"></div>
+
+      <div class="result">
+        <h3>Answer</h3>
+        <div id="ans"></div>
+        <div class="sources hide" id="srcdiv"><div id="srcs"></div></div>
+      </div>
+
+      <div class="evidence">
+        <h3 style="font-size:11px;text-transform:uppercase;letter-spacing:.11em;color:var(--faint);
+                    margin:0 0 4px;font-weight:700">Retrieved passages</h3>
+        <div class="note" style="margin:0 0 4px">What the model was actually given.</div>
+        <div id="pgs" style="margin-top:14px"><div class="empty">Nothing retrieved yet.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let state = {pdfs:[], indexed_files:[], config:{}, indexing:{state:'idle'}};
+/* Q&A for this page session. Deliberately not persisted: the Markdown export is
+   the durable artefact, so a reload starts clean. */
+let session = [];
+
+function say(msg){ $('upnote').innerHTML = msg || ''; }
+
+async function api(path, opts){
+  const r = await fetch(path, opts);
+  const d = await r.json().catch(()=>({error:`bad JSON (HTTP ${r.status})`}));
+  if(!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
+  return d;
+}
+
+/* ---------------- sidebar ---------------- */
+const collapsed = () => localStorage.getItem('rag.nav') === '1';
+function setCollapsed(on){
+  document.body.classList.toggle('collapsed', on);
+  localStorage.setItem('rag.nav', on ? '1' : '0');
+}
+$('navtoggle').onclick = () => setCollapsed(!document.body.classList.contains('collapsed'));
+document.addEventListener('keydown', e => {
+  if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='b'){ e.preventDefault(); setCollapsed(!document.body.classList.contains('collapsed')); }
+});
+setCollapsed(collapsed());
+$('mobilebtn').onclick = () => document.body.classList.toggle('mobile-open');
+
+/* ---------------- render ---------------- */
+function render(){
+  $('files').innerHTML = state.pdfs.map(n=>{
+    const isIn = state.indexed_files.includes(n);
+    return `<li>
+      <span class="nm" title="${esc(n)}">${esc(n)}</span>
+      <span class="st ${isIn?'in':'out'}">${isIn?'indexed':'stale'}</span>
+      <button class="icon" data-del="${esc(n)}" title="Remove">&times;</button>
+    </li>`;
+  }).join('') || '<li class="empty" style="background:none;border:none;padding:0;font-size:13px">No documents yet.</li>';
+
+  $('p_pdf').textContent = `${state.count} PDF${state.count===1?'':'s'}`;
+  $('p_chunk').textContent = state.indexed_chunks == null ? 'no index' : `${state.indexed_chunks} chunks`;
+  $('p_chunk').className = 'pill ' + (state.indexed_chunks ? 'ok' : '');
+
+  const cur = $('src').value;
+  $('src').innerHTML = '<option value="">All documents</option>' +
+    state.pdfs.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
+  if(state.pdfs.includes(cur)) $('src').value = cur;
+
+  const notes = [];
+  if(state.count === 0) notes.push('Upload a PDF to begin.');
+  const stale = state.pdfs.filter(n=>!state.indexed_files.includes(n));
+  if(stale.length) notes.push(`<span class="warn">${stale.length} file(s) changed or not indexed &mdash; re-run the indexer.</span>`);
+  if(state.problems && state.problems.length) notes.push(`<span class="warn">${state.problems.map(esc).join('<br>')}</span>`);
+  $('corpusnote').innerHTML = notes.join('<br>');
+
+  const ix = state.indexing || {state:'idle'};
+  if(ix.state === 'running' || ix.state === 'starting'){
+    $('idxbtn').disabled = true;
+    $('idxbtn').innerHTML = '<span class="spin"></span>Indexing';
+    $('idxnote').innerHTML = esc(ix.message||'working');
+  } else {
+    $('idxbtn').disabled = false;
+    $('idxbtn').textContent = 'Run indexer';
+    if(ix.state === 'error') $('idxnote').innerHTML = `<span class="warn">${esc(ix.message)}</span>`;
+    else if(ix.state === 'done') $('idxnote').innerHTML = esc(ix.message);
+    else $('idxnote').innerHTML = 'One embedding call per chunk. Costs money.';
+  }
+}
+
+async function refresh(){ try{ state = await api('/api/status'); render(); }catch(e){} }
+
+function renderHistory(){
+  $('sesspill').textContent = `${session.length} question${session.length===1?'':'s'}`;
+  $('exportbtn').disabled = !session.length;
+  $('clearbtn').disabled  = !session.length;
+  $('hist').innerHTML = session.length
+    ? session.slice().reverse().map(t=>`
+        <div class="qa">
+          <div class="q">${esc(t.question)}</div>
+          <div class="meta" title="${esc(t.sources.join(', '))}">${esc(t.sources.join(', ')||'no sources')}</div>
+        </div>`).join('')
+    : '<div class="empty" style="font-size:13px">Nothing yet.</div>';
+}
+
+/* ---------------- documents ---------------- */
+$('drop').onclick = () => $('picker').click();
+$('picker').onchange = e => upload(e.target.files);
+['dragenter','dragover'].forEach(ev => $('drop').addEventListener(ev, e => {
+  e.preventDefault(); $('drop').classList.add('over'); }));
+['dragleave','drop'].forEach(ev => $('drop').addEventListener(ev, e => {
+  e.preventDefault(); $('drop').classList.remove('over'); }));
+$('drop').addEventListener('drop', e => upload(e.dataTransfer.files));
+
+async function upload(files){
+  if(!files || !files.length) return;
+  const list = [...files];
+  say(`Uploading ${list.length} file(s)&hellip;`);
+  const fd = new FormData();
+  list.forEach(f => fd.append('file', f, f.name));
+  try{
+    const d = await api('/api/upload', {method:'POST', body:fd});
+    state = d.state; render();
+    const ok = d.results.filter(r=>r.ok).length;
+    const bad = d.results.filter(r=>!r.ok);
+    say(`${ok} uploaded.` + (bad.length
+      ? ` <span class="warn">${bad.length} problem(s): ${bad.map(b=>esc(b.message)).join('; ')}</span>`
+      : ' Run the indexer to include them.'));
+    $('picker').value = '';
+  }catch(e){ say(`<span class="warn">Upload failed: ${esc(e.message)}</span>`); }
+}
+
+$('files').onclick = async e => {
+  const name = e.target.dataset.del; if(!name) return;
+  if(!confirm(`Delete ${name}? It will be removed from data/.`)) return;
+  try{ await api('/api/doc', {method:'DELETE', headers:{'Content-Type':'application/json'},
+                               body:JSON.stringify({name})}); await refresh(); }
+  catch(err){ say(`<span class="warn">${esc(err.message)}</span>`); }
+};
+
+$('idxbtn').onclick = async () => {
+  if(!confirm('Rebuild the index from all PDFs in data/?\n\nThis calls the embedding API once per chunk and costs money.')) return;
+  try{ await api('/api/index', {method:'POST'}); say(''); pollIndex(); }
+  catch(e){ say(`<span class="warn">${esc(e.message)}</span>`); }
+};
+
+async function pollIndex(){
+  for(let i=0;i<900;i++){
+    await new Promise(r=>setTimeout(r,1000));
+    try{ state = await api('/api/status'); }catch(e){ continue; }
+    render();
+    if(!['running','starting'].includes((state.indexing||{}).state)){
+      if(state.indexing.state === 'done') say('');
+      return;
+    }
+  }
+}
+
+/* ---------------- ask ---------------- */
+function showPassages(passages){
+  $('pgs').innerHTML = (passages && passages.length)
+    ? passages.map((p,i)=>
+        `<div class="pg"><div class="hd">[${i+1}] ${esc(p.source)} &mdash; page ${esc(p.page)}</div>`
+        + `<div class="bd">${esc(p.text)}</div></div>`).join('')
+    : '<div class="empty">Nothing retrieved.</div>';
+}
+
+async function ask(){
+  const q = $('q').value.trim();
+  $('err').classList.add('hide');
+  if(!q){ $('err').textContent = 'Type a question first.'; $('err').classList.remove('hide'); return; }
+  $('askbtn').disabled = true;
+  $('ans').innerHTML = '<span class="spin"></span>Searching the documents and writing an answer&hellip;';
+  $('srcdiv').classList.add('hide');
+  try{
+    const usedK = Number($('k').value) || state.config.top_k;
+    const usedSrc = $('src').value || null;
+    const d = await api('/api/ask', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({question:q, k:usedK, source:usedSrc})});
+    $('ans').textContent = d.answer;
+    $('srcdiv').classList.remove('hide');
+    $('srcs').innerHTML = (d.sources||[]).map(s=>`<span class="src">${esc(s)}</span>`).join('');
+    showPassages(d.passages);
+    session.push({question:q, answer:d.answer, sources:d.sources||[],
+      passages:d.passages||[], k:usedK, source:usedSrc, model:d.model, at:new Date().toISOString()});
+    renderHistory();
+  }catch(e){
+    $('ans').innerHTML = '';
+    $('err').textContent = e.message;
+    $('err').classList.remove('hide');
+  }finally{ $('askbtn').disabled = false; }
+}
+
+$('askbtn').onclick = ask;
+$('q').addEventListener('keydown', e => { if((e.metaKey||e.ctrlKey) && e.key==='Enter') ask(); });
+
+/* ---------------- markdown export ---------------- */
+function buildMarkdown(){
+  const now = new Date(), c = state.config, L = [];
+  L.push('# Document RAG — session transcript','');
+  L.push(`- **Date:** ${now.toLocaleString()}`);
+  L.push(`- **Questions:** ${session.length}`);
+  L.push(`- **Corpus:** ${state.count} PDF(s), ${state.indexed_chunks ?? 0} chunks`);
+  L.push(`- **Chat model:** ${c.llm||'?'}`);
+  L.push(`- **Embeddings:** ${c.embeddings||'?'}`);
+  L.push(`- **Chunking:** ${c.chunk_size||'?'} chars, overlap ${c.chunk_overlap||'?'}`);
+  L.push('', 'Answers were generated only from the retrieved passages below. They are',
+         'included so every claim can be checked against its source without re-running',
+         'the system.', '', '---', '');
+  session.forEach((t,i)=>{
+    L.push(`## ${i+1}. ${t.question}`,'');
+    L.push('### Answer','',t.answer,'');
+    L.push('### Sources','');
+    (t.sources.length?t.sources:['_(none)_']).forEach(s=>L.push(`- \`${s}\``));
+    L.push('');
+    const scope = t.source ? `, restricted to ${t.source}` : '';
+    L.push(`### Retrieved passages (k=${t.k}${scope})`,'');
+    if(t.passages.length){
+      t.passages.forEach((p,j)=>{
+        L.push(`**[${j+1}] ${p.source} — page ${p.page}**`,'','> '+p.text.replace(/\n/g,'\n> '),'');
+      });
+    } else L.push('_(nothing retrieved)_','');
+    L.push('---','');
+  });
+  return L.join('\n');
+}
+
+function exportSession(){
+  if(!session.length) return;
+  const blob = new Blob([buildMarkdown()], {type:'text/markdown;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `rag-session-${new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')}.md`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$('exportbtn').onclick = exportSession;
+
+$('clearbtn').onclick = () => {
+  if(!confirm('Discard this session\'s questions and answers?')) return;
+  session = []; renderHistory();
+  $('ans').innerHTML = ''; $('srcs').innerHTML = '';
+  $('srcdiv').classList.add('hide'); showPassages([]);
+};
+
+/* mobile menu toggle only when the sidebar is off-canvas */
+const mq = matchMedia('(max-width:880px)');
+const syncMobile = () => {
+  $('mobilebtn').style.display = mq.matches ? 'inline-block' : 'none';
+  if(mq.matches) document.body.classList.remove('collapsed');
+};
+mq.addEventListener('change', syncMobile);
+syncMobile();
+
+refresh();
+renderHistory();
+setInterval(()=>{ if((state.indexing||{}).state==='running') refresh(); }, 4000);
+</script>
+</body>
+</html>

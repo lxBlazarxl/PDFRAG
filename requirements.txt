@@ -1,0 +1,23 @@
+# Core pipeline (verified on Python 3.14.4 with LangChain 1.4.3)
+langchain>=1.0
+langchain-core>=1.0
+langchain-text-splitters>=1.0
+langchain-chroma>=1.0
+langchain-openai>=1.0
+chromadb>=1.0
+pypdf>=4.0
+python-dotenv>=1.0
+reportlab>=4.0
+gradio>=6.0
+
+# NOTE: langchain-community is sunset. PDF loading uses pypdf directly
+# (see loaders.py), so it is deliberately not listed.
+
+# Optional: local embeddings instead of API embeddings.
+# Pulls in torch; large download, and unneeded if EMBEDDING_PROVIDER=api.
+# langchain-huggingface>=0.1
+# sentence-transformers>=3.0
+
+# Optional: LLM-judged metrics (`python evaluate.py --ragas`)
+# ragas>=0.2
+# datasets>=3.0
